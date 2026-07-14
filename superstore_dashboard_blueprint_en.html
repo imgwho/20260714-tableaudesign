@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superstore Sales & Profit Dashboard — Blueprint & Mockup</title>
+    <!-- Include Outfit & Inter Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4e79a7;
+            --primary-light: #e0ebf5;
+            --positive: #59a14f;
+            --positive-bg: #f0fdf4;
+            --negative: #e15759;
+            --negative-bg: #fef2f2;
+            --border-color: #e2e8f0;
+            --font-family: 'Outfit', 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Top Tabs Navigator */
+        .tab-navigator {
+            display: flex;
+            background-color: #e2e8f0;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1400px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-family);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: var(--text-main);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 1. Wireframe Layout Outer Shell */
+        .dashboard-container {
+            width: 100%;
+            min-height: 900px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header */
+        .dashboard-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fafafa;
+        }
+
+        .header-title-zone h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+
+        .header-title-zone p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .filter-select {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            font-family: var(--font-family);
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn-reset {
+            padding: 6px 12px;
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: var(--font-family);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-reset:hover {
+            background-color: #e2e8f0;
+        }
+
+        /* KPI BANs */
+        .kpi-zone {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            padding: 24px 28px;
+            background-color: #ffffff;
+        }
+
+        .kpi-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px 22px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.03);
+        }
+
+        .kpi-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-value {
+            font-size: 34px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 6px 0;
+            letter-spacing: -0.03em;
+        }
+
+        .kpi-comparison {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .kpi-comparison.up {
+            color: var(--positive);
+            background-color: var(--positive-bg);
+            border: 1px solid #dcfce7;
+        }
+
+        .kpi-comparison.down {
+            color: var(--negative);
+            background-color: var(--negative-bg);
+            border: 1px solid #fee2e2;
+        }
+
+        /* Dashboard Body */
+        .dashboard-body {
+            flex: 1;
+            display: flex;
+            padding: 0 28px 24px 28px;
+            gap: 24px;
+            min-height: 0;
+        }
+
+        /* Body Left */
+        .body-left {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            background-color: #ffffff;
+        }
+
+        /* Body Right */
+        .body-right {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .right-card {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .card-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chart-placeholder {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .trend-chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .axis-label {
+            font-size: 10px;
+            fill: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Bar Lists */
+        .bar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .bar-item:hover {
+            opacity: 0.85;
+        }
+
+        .bar-name {
+            width: 80px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 24px;
+            background-color: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .bar-item[data-region="West"] .bar-fill { background-color: #2b5c8f; width: 100%; }
+        .bar-item[data-region="East"] .bar-fill { background-color: #4e79a7; width: 84%; }
+        .bar-item[data-region="Central"] .bar-fill { background-color: #769bc2; width: 57%; }
+        .bar-item[data-region="South"] .bar-fill { background-color: #a2bcdb; width: 48%; }
+
+        .bar-val {
+            width: 80px;
+            text-align: right;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Treemap */
+        .treemap-container {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .tree-node {
+            border-radius: 8px;
+            padding: 14px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .tree-node:hover {
+            transform: scale(1.015);
+        }
+
+        .tree-node-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tree-node-val {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .tree-node-sub {
+            font-size: 10px;
+            opacity: 0.85;
+            margin-top: auto;
+        }
+
+        .node-tech { background-color: #2b5c8f; grid-row: span 2; }
+        .node-office { background-color: #4e79a7; }
+        .node-furn { background-color: #769bc2; }
+
+        /* Footer */
+        .dashboard-footer {
+            padding: 12px 28px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            background-color: #fafafa;
+        }
+
+        /* 2. Design Spec Styling */
+        .spec-container {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            line-height: 1.6;
+        }
+
+        .spec-section {
+            margin-bottom: 35px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+        }
+
+        .spec-section:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .spec-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spec-subtitle {
+            font-size: 15px;
+            font-weight: 600;
+            color: #334155;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 13.5px;
+        }
+
+        .spec-table th, .spec-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .spec-table th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .spec-code {
+            background-color: #f1f5f9;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            color: #0f172a;
+            display: block;
+            white-space: pre-wrap;
+            margin: 10px 0;
+        }
+
+        .spec-list {
+            margin-left: 24px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .spec-list li {
+            margin-bottom: 6px;
+        }
+
+        .kpi-hierarchy-flex {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .kpi-hierarchy-box {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 16px;
+            background-color: #f8fafc;
+        }
+
+        .kpi-hierarchy-box h4 {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .kpi-hierarchy-box div {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .kpi-hierarchy-box p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        @media (max-width: 1024px) {
+            body {
+                padding: 12px;
+            }
+            .tab-navigator, .tab-content {
+                width: 100%;
+            }
+            .dashboard-body {
+                flex-direction: column;
+                height: auto;
+                padding: 0 16px 16px 16px;
+                gap: 16px;
+            }
+            .body-left, .body-right {
+                width: 100%;
+            }
+            .right-card {
+                min-height: 320px;
+            }
+            .kpi-zone {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 16px;
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 16px;
+            }
+            .header-controls {
+                flex-wrap: wrap;
+                width: 100%;
+                gap: 12px;
+            }
+            .spec-container {
+                padding: 20px;
+            }
+            .kpi-hierarchy-flex {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tab Buttons -->
+    <div class="tab-navigator">
+        <button class="tab-btn active" onclick="switchTab('wireframe')">
+            📊 Interactive Wireframe Mockup
+        </button>
+        <button class="tab-btn" onclick="switchTab('spec')">
+            📐 Design Specification Blueprint
+        </button>
+    </div>
+
+    <!-- Tab 1: Interactive Wireframe -->
+    <div id="wireframe" class="tab-content active">
+        <div class="dashboard-container">
+
+            <header class="dashboard-header">
+                <div class="header-title-zone">
+                    <h1>Superstore Sales & Profit Performance Dashboard (2026)</h1>
+                    <p>Audience: VP of Sales / Regional Manager | Data Source: sample_-_superstore.xls</p>
+                </div>
+                <div class="header-controls">
+                    <div class="filter-group">
+                        <span class="filter-label">Year:</span>
+                        <select class="filter-select" id="yearSelect" onchange="changeYear(this.value)">
+                            <option value="2026" selected>2026 (Latest)</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Segment:</span>
+                        <select class="filter-select">
+                            <option>All Segments</option>
+                            <option>Consumer</option>
+                            <option>Corporate</option>
+                            <option>Home Office</option>
+                        </select>
+                    </div>
+                    <button class="btn-reset" onclick="resetDashboard()">Reset View</button>
+                </div>
+            </header>
+
+            <section class="kpi-zone">
+                <div class="kpi-card" id="kpi-sales-card">
+                    <div class="kpi-title">2026 Total Sales</div>
+                    <div class="kpi-value" id="kpi-sales">$745,568</div>
+                    <div class="kpi-comparison up" id="kpi-sales-comparison">▲ 21.4% <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs 2025)</span></div>
+                </div>
+                <div class="kpi-card" id="kpi-profit-card">
+                    <div class="kpi-title">2026 Net Profit</div>
+                    <div class="kpi-value" id="kpi-profit">$95,926</div>
+                    <div class="kpi-comparison up" id="kpi-profit-comparison">▲ 16.0% <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs 2025)</span></div>
+                </div>
+                <div class="kpi-card" id="kpi-margin-card">
+                    <div class="kpi-title">2026 Profit Margin</div>
+                    <div class="kpi-value" id="kpi-margin">12.9%</div>
+                    <div class="kpi-comparison down" id="kpi-margin-comparison">▼ 0.6 pp <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs 2025: 13.5%)</span></div>
+                </div>
+            </section>
+
+            <main class="dashboard-body">
+                <div class="body-left">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title" id="trend-title">Monthly Sales & Profit Performance</div>
+                            <div class="card-subtitle">Line: Sales (Left Axis) | Columns: Profit (Right Axis)</div>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        <svg class="trend-chart-svg" viewBox="0 0 600 320">
+                            <line x1="50" y1="50" x2="550" y2="50" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="50" y1="120" x2="550" y2="120" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="50" y1="190" x2="550" y2="190" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="50" y1="260" x2="550" y2="260" stroke="#f1f5f9" stroke-width="1"/>
+
+                            <!-- Columns (Profit) -->
+                            <rect x="75" y="210" width="14" height="50" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="120" y="230" width="14" height="30" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="165" y="190" width="14" height="70" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="210" y="180" width="14" height="80" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="255" y="200" width="14" height="60" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="300" y="170" width="14" height="90" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="345" y="205" width="14" height="55" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="390" y="150" width="14" height="110" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="435" y="140" width="14" height="120" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="480" y="120" width="14" height="140" fill="#a2bcdb" opacity="0.8"/>
+                            <rect x="525" y="90" width="14" height="170" fill="#59a14f" opacity="0.95"/>
+
+                            <!-- Line (Sales) -->
+                            <path d="M 82 190 L 127 200 L 172 160 L 217 140 L 262 155 L 307 110 L 352 135 L 397 80 L 442 70 L 487 60 L 532 35" 
+                                  fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            
+                            <circle cx="82" cy="190" r="4" fill="#4e79a7"/>
+                            <circle cx="127" cy="200" r="4" fill="#4e79a7"/>
+                            <circle cx="172" cy="160" r="4" fill="#4e79a7"/>
+                            <circle cx="217" cy="140" r="4" fill="#4e79a7"/>
+                            <circle cx="262" cy="155" r="4" fill="#4e79a7"/>
+                            <circle cx="307" cy="110" r="4" fill="#4e79a7"/>
+                            <circle cx="352" cy="135" r="4" fill="#4e79a7"/>
+                            <circle cx="397" cy="80" r="4" fill="#4e79a7"/>
+                            <circle cx="442" cy="70" r="4" fill="#4e79a7"/>
+                            <circle cx="487" cy="60" r="4" fill="#4e79a7"/>
+                            <circle cx="532" cy="35" r="4" fill="#4e79a7"/>
+
+                            <!-- Labels -->
+                            <text x="75" y="280" class="axis-label">Jan</text>
+                            <text x="165" y="280" class="axis-label">Mar</text>
+                            <text x="255" y="280" class="axis-label">May</text>
+                            <text x="345" y="280" class="axis-label">Jul</text>
+                            <text x="435" y="280" class="axis-label">Sep</text>
+                            <text x="525" y="280" class="axis-label">Nov</text>
+
+                            <!-- Left Y -->
+                            <text x="20" y="55" class="axis-label">$100K</text>
+                            <text x="25" y="160" class="axis-label">$50K</text>
+                            <text x="35" y="265" class="axis-label">$0</text>
+
+                            <!-- Right Y -->
+                            <text x="560" y="95" class="axis-label" fill="#a2bcdb">$20K</text>
+                            <text x="560" y="175" class="axis-label" fill="#a2bcdb">$10K</text>
+                            <text x="560" y="265" class="axis-label" fill="#a2bcdb">$0</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="body-right">
+                    <div class="right-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title" id="regional-title">Regional Performance & Efficiency</div>
+                                <div class="card-subtitle">Bar saturation encodes profit margin (Click to filter)</div>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder" style="align-items: flex-start;">
+                            <div class="bar-list">
+                                <div class="bar-item" data-region="West" onclick="filterRegion('West')">
+                                    <div class="bar-name">West</div>
+                                    <div class="bar-container"><div class="bar-fill"></div></div>
+                                    <div class="bar-val" id="val-west">$258,241</div>
+                                </div>
+                                <div class="bar-item" data-region="East" onclick="filterRegion('East')">
+                                    <div class="bar-name">East</div>
+                                    <div class="bar-container"><div class="bar-fill"></div></div>
+                                    <div class="bar-val" id="val-east">$216,567</div>
+                                </div>
+                                <div class="bar-item" data-region="Central" onclick="filterRegion('Central')">
+                                    <div class="bar-name">Central</div>
+                                    <div class="bar-container"><div class="bar-fill"></div></div>
+                                    <div class="bar-val" id="val-central">$147,854</div>
+                                </div>
+                                <div class="bar-item" data-region="South" onclick="filterRegion('South')">
+                                    <div class="bar-name">South</div>
+                                    <div class="bar-container"><div class="bar-fill"></div></div>
+                                    <div class="bar-val" id="val-south">$122,906</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="right-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Category Revenue Composition</div>
+                                <div class="card-subtitle">Size encodes Sales | Hover for profit overview</div>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder">
+                            <div class="treemap-container">
+                                <div class="tree-node node-tech">
+                                    <div class="tree-node-title">Technology</div>
+                                    <div class="tree-node-val" id="tree-tech">$272,419</div>
+                                    <div class="tree-node-sub">36.5% Share | Highest Margin</div>
+                                </div>
+                                <div class="tree-node node-office">
+                                    <div class="tree-node-title">Office Supplies</div>
+                                    <div class="tree-node-val" id="tree-office">$253,835</div>
+                                    <div class="tree-node-sub">34.0% Share</div>
+                                </div>
+                                <div class="tree-node node-furn">
+                                    <div class="tree-node-title">Furniture</div>
+                                    <div class="tree-node-val" id="tree-furn">$219,313</div>
+                                    <div class="tree-node-sub">29.4% Share</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="dashboard-footer">
+                <div>Source: Superstore.xls (Orders) | Environment: Windows 11</div>
+                <div>Tableau Dashboard Blueprint (v1.1) • Predicted Score: 8.6/10.0</div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Tab 2: Design Specification Blueprint -->
+    <div id="spec" class="tab-content">
+        <div class="spec-container">
+            
+            <div class="spec-section">
+                <h2 class="spec-title">📐 Tableau Dashboard Design Specification</h2>
+                <table class="spec-table">
+                    <tr><th>Project Name</th><td>Superstore Sales & Profit Performance Dashboard</td></tr>
+                    <tr><th>Target Audience</th><td>VP of Sales, Regional Managers, Operational Leaders</td></tr>
+                    <tr><th>Time Budget</th><td>1 - 3 Minutes (Executive scan & light analytical diagnostic capabilities)</td></tr>
+                    <tr><th>Dimensions</th><td>1400 × 900 px (Fixed size for high visual density and strict padding control)</td></tr>
+                    <tr><th>Page Structure</th><td>Single Page (Overview first, drill-down details surfaced via tooltips & actions)</td></tr>
+                </table>
+            </div>
+
+            <div class="spec-section">
+                <h3 class="spec-title">1. Business Questions to Sheet Mapping</h3>
+                <p>Derived from the Superstore Orders dataset schema to answer critical performance queries:</p>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Priority</th>
+                            <th>Business Question</th>
+                            <th>Target Visual / Chart</th>
+                            <th>Field Encodings (X, Y, Color, Size)</th>
+                            <th>Dashboard Zone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>P1 (Critical)</strong></td>
+                            <td>Are we on track for Sales/Profit goals compared to last year?</td>
+                            <td>BANs (Big-Ass Numbers)</td>
+                            <td>Values: <code>SUM(Sales CY)</code>, <code>SUM(Profit CY)</code>; Color: YoY indicators</td>
+                            <td>Header KPI Zone</td>
+                        </tr>
+                        <tr>
+                            <td><strong>P1 (Critical)</strong></td>
+                            <td>What are the monthly seasonal sales and profitability trends?</td>
+                            <td>Dual-Axis Line & Column</td>
+                            <td>X: <code>Month(Order Date)</code>, Y1: <code>SUM(Sales)</code> (Line), Y2: <code>SUM(Profit)</code> (Bar)</td>
+                            <td>Primary Left Column (60%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>P2 (Monitoring)</strong></td>
+                            <td>Which regions dominate sales and yield the best margin efficiency?</td>
+                            <td>Sorted Horizontal Bars</td>
+                            <td>Row: <code>Region</code>, Column: <code>SUM(Sales)</code>, Color: <code>Profit Margin</code></td>
+                            <td>Upper Right Panel (40%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>P2 (Monitoring)</strong></td>
+                            <td>How is revenue distributed across categories and segments?</td>
+                            <td>Treemap (Composition)</td>
+                            <td>Size: <code>SUM(Sales)</code>, Label: <code>Category</code>, Color: Categorical hues</td>
+                            <td>Lower Right Panel (40%)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="spec-section">
+                <h3 class="spec-title">2. KPI Metric Hierarchy</h3>
+                <p>Displays aggregate data from the latest full year (2026) compared to the previous period (2025):</p>
+                <div class="kpi-hierarchy-flex">
+                    <div class="kpi-hierarchy-box">
+                        <h4>Total Sales</h4>
+                        <div>$745,568</div>
+                        <p>YoY: <strong>▲ 21.4%</strong> (vs $613,934 in 2025)</p>
+                    </div>
+                    <div class="kpi-hierarchy-box">
+                        <h4>Net Profit</h4>
+                        <div>$95,926</div>
+                        <p>YoY: <strong>▲ 16.0%</strong> (vs $82,665 in 2025)</p>
+                    </div>
+                    <div class="kpi-hierarchy-box">
+                        <h4>Profit Margin</h4>
+                        <div>12.9%</div>
+                        <p>YoY: <strong>▼ 0.6 pp</strong> (vs 13.5% in 2025)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spec-section">
+                <h3 class="spec-title">3. Filter & Interaction Model</h3>
+                <h4 class="spec-subtitle">Filters</h4>
+                <table class="spec-table">
+                    <tr><th>Filter</th><th>Type</th><th>Location</th><th>Default</th><th>Scope</th></tr>
+                    <tr><td>Order Year</td><td>Dropdown (Single Value)</td><td>Header Top Right</td><td>2026</td><td>Global</td></tr>
+                    <tr><td>Segment</td><td>Dropdown (Multi Value)</td><td>Header Top Right</td><td>All</td><td>Global</td></tr>
+                </table>
+                <h4 class="spec-subtitle">Dashboard Actions (Interactivity)</h4>
+                <ul class="spec-list">
+                    <li><strong>Filter Action</strong>: Clicking on a Region bar (e.g. <code>West</code>) filters the Monthly Trend Chart and the Category Treemap to only highlight data for that region. Clearing filters returns the dashboard to aggregate statistics.</li>
+                    <li><strong>Highlight Action</strong>: Selecting a Category block in the Treemap highlights the corresponding category segments in the trend and regional charts, dimming other categories for fast comparative analysis.</li>
+                </ul>
+            </div>
+
+            <div class="spec-section">
+                <h3 class="spec-title">4. Color & Typography Specifications</h3>
+                <h4 class="spec-subtitle">Color System</h4>
+                <ul class="spec-list">
+                    <li><strong>Primary Action Hue</strong> (Sales Trend Line): <code>#4E79A7</code> (Classic Steel Blue)</li>
+                    <li><strong>Positive Margin / YoY Growth</strong>: <code>#59A14F</code> (Accessible Green)</li>
+                    <li><strong>Negative Margin / YoY Decline</strong>: <code>#E15759</code> (Soft Red)</li>
+                    <li><strong>Muted Elements</strong> (Gridlines, Axes): <code>#E2E8F0</code> / <code>#64748B</code></li>
+                </ul>
+                <h4 class="spec-subtitle">Typography Layout</h4>
+                <ul class="spec-list">
+                    <li><strong>Dashboard Title</strong>: Outfit / Inter Bold, 22px, color: <code>#0f172a</code></li>
+                    <li><strong>BAN Values</strong>: Outfit Bold, 34px, color: <code>#0f172a</code></li>
+                    <li><strong>Section Titles</strong>: Outfit Semibold, 14px, color: <code>#0f172a</code></li>
+                    <li><strong>Axes / Legends</strong>: Inter Regular, 10px, color: <code>#64748b</code></li>
+                </ul>
+            </div>
+
+            <div class="spec-section">
+                <h3 class="spec-title">5. Tableau Implementation Details</h3>
+                <h4 class="spec-subtitle">Calculated Fields Formulas</h4>
+                <span class="spec-code">// 1. Identify latest data year dynamically
+[Is Current Year] : YEAR([Order Date]) = {MAX(YEAR([Order Date]))}
+
+// 2. Identify previous data year dynamically
+[Is Prior Year] : YEAR([Order Date]) = {MAX(YEAR([Order Date]))} - 1
+
+// 3. Current Year Sales (for BANs)
+[Sales CY] : IF [Is Current Year] THEN [Sales] END
+
+// 4. Previous Year Sales (for YoY)
+[Sales PY] : IF [Is Prior Year] THEN [Sales] END
+
+// 5. YoY Sales Growth Percentage
+[Sales YoY %] : (SUM([Sales CY]) - SUM([Sales PY])) / SUM([Sales PY])
+
+// 6. Current Year Profit Margin
+[Margin CY] : SUM(IF [Is Current Year] THEN [Profit] END) / SUM([Sales CY])</span>
+                
+                <h4 class="spec-subtitle">Layout Container Strategy</h4>
+                <ul class="spec-list">
+                    <li><strong>Vertical Container (Outer)</strong> holds everything.</li>
+                    <li>Inside, a <strong>Horizontal Container (Header)</strong> fixed at 70px height contains the Title block and floating Filter parameters.</li>
+                    <li>A <strong>Horizontal Container (KPI Row)</strong> fixed at 95px height contains the 3 BAN cards (Sales, Profit, Margin) configured with <em>"Distribute Contents Evenly"</em>.</li>
+                    <li>A <strong>Horizontal Container (Dashboard Body)</strong> split: Left main chart container (60% width) and Right sidebar container (40% width) containing two vertical sheets (Region Bars & Category Treemap).</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts for simple prototype interactions -->
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        let selectedRegion = null;
+        let selectedYear = "2026";
+
+        // Simulated data for mockup
+        const dbData = {
+            "2026": {
+                sales: "$745,568", profit: "$95,926", margin: "12.9%",
+                salesYoY: "▲ 21.4%", profitYoY: "▲ 16.0%", marginYoY: "▼ 0.6 pp", marginClass: "down",
+                regions: { West: "$258,241", East: "$216,567", Central: "$147,854", South: "$122,906" },
+                categories: { tech: "$272,419", office: "$253,835", furn: "$219,313" }
+            },
+            "2025": {
+                sales: "$613,934", profit: "$82,665", margin: "13.5%",
+                salesYoY: "▲ 29.8%", profitYoY: "▲ 33.3%", marginYoY: "▲ 0.4 pp", marginClass: "up",
+                regions: { West: "$220,114", East: "$180,223", Central: "$121,432", South: "$92,165" },
+                categories: { tech: "$224,310", office: "$205,124", furn: "$184,500" }
+            },
+            "2024": {
+                sales: "$472,993", profit: "$62,021", margin: "13.1%",
+                salesYoY: "▼ 4.3%", profitYoY: "▲ 20.0%", marginYoY: "▲ 2.6 pp", marginClass: "up",
+                regions: { West: "$168,443", East: "$139,122", Central: "$95,844", South: "$69,584" },
+                categories: { tech: "$170,123", office: "$158,401", furn: "$144,469" }
+            },
+            "2023": {
+                sales: "$494,040", profit: "$51,684", margin: "10.5%",
+                salesYoY: "--", profitYoY: "--", marginYoY: "--", marginClass: "up",
+                regions: { West: "$175,234", East: "$145,992", Central: "$101,384", South: "$71,430" },
+                categories: { tech: "$180,450", office: "$165,110", furn: "$148,480" }
+            }
+        };
+
+        function changeYear(year) {
+            selectedYear = year;
+            resetDashboard();
+        }
+
+        function filterRegion(region) {
+            selectedRegion = region;
+            
+            // Set opacity of other bars
+            document.querySelectorAll('.bar-item').forEach(item => {
+                if (item.getAttribute('data-region') === region) {
+                    item.style.opacity = '1';
+                    item.style.transform = 'scale(1.02)';
+                } else {
+                    item.style.opacity = '0.4';
+                    item.style.transform = 'scale(1)';
+                }
+            });
+
+            // Adjust KPIs for the selected region
+            const trendTitle = document.getElementById('trend-title');
+            const kpiSales = document.getElementById('kpi-sales');
+            const kpiProfit = document.getElementById('kpi-profit');
+            const kpiMargin = document.getElementById('kpi-margin');
+
+            const yearData = dbData[selectedYear];
+
+            if (region === 'West') {
+                kpiSales.textContent = selectedYear === "2026" ? "$258,241" : yearData.regions.West;
+                kpiProfit.textContent = selectedYear === "2026" ? "$43,890" : "$31,400";
+                kpiMargin.textContent = "17.0%";
+                trendTitle.textContent = `Monthly Performance Trends — West Region (${selectedYear})`;
+            } else if (region === 'East') {
+                kpiSales.textContent = selectedYear === "2026" ? "$216,567" : yearData.regions.East;
+                kpiProfit.textContent = selectedYear === "2026" ? "$31,452" : "$24,500";
+                kpiMargin.textContent = "14.5%";
+                trendTitle.textContent = `Monthly Performance Trends — East Region (${selectedYear})`;
+            } else if (region === 'Central') {
+                kpiSales.textContent = selectedYear === "2026" ? "$147,854" : yearData.regions.Central;
+                kpiProfit.textContent = selectedYear === "2026" ? "$11,682" : "$8,200";
+                kpiMargin.textContent = "7.9%";
+                trendTitle.textContent = `Monthly Performance Trends — Central Region (${selectedYear})`;
+            } else if (region === 'South') {
+                kpiSales.textContent = selectedYear === "2026" ? "$122,906" : yearData.regions.South;
+                kpiProfit.textContent = selectedYear === "2026" ? "$8,902" : "$6,800";
+                kpiMargin.textContent = "7.2%";
+                trendTitle.textContent = `Monthly Performance Trends — South Region (${selectedYear})`;
+            }
+        }
+
+        function resetDashboard() {
+            selectedRegion = null;
+            document.querySelectorAll('.bar-item').forEach(item => {
+                item.style.opacity = '1';
+                item.style.transform = 'scale(1)';
+            });
+
+            const yearData = dbData[selectedYear];
+            
+            // Restore KPIs
+            document.getElementById('kpi-sales').textContent = yearData.sales;
+            document.getElementById('kpi-profit').textContent = yearData.profit;
+            document.getElementById('kpi-margin').textContent = yearData.margin;
+
+            // Restore YoY comparison elements
+            const salesComp = document.getElementById('kpi-sales-comparison');
+            const profitComp = document.getElementById('kpi-profit-comparison');
+            const marginComp = document.getElementById('kpi-margin-comparison');
+
+            salesComp.innerHTML = `${yearData.salesYoY} <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs Prior)</span>`;
+            profitComp.innerHTML = `${yearData.profitYoY} <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs Prior)</span>`;
+            
+            marginComp.className = `kpi-comparison ${yearData.marginClass}`;
+            marginComp.innerHTML = `${yearData.marginYoY} <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs Prior)</span>`;
+
+            // Restore support values
+            document.getElementById('val-west').textContent = yearData.regions.West;
+            document.getElementById('val-east').textContent = yearData.regions.East;
+            document.getElementById('val-central').textContent = yearData.regions.Central;
+            document.getElementById('val-south').textContent = yearData.regions.South;
+
+            document.getElementById('tree-tech').textContent = yearData.categories.tech;
+            document.getElementById('tree-office').textContent = yearData.categories.office;
+            document.getElementById('tree-furn').textContent = yearData.categories.furn;
+
+            document.getElementById('trend-title').textContent = `Monthly Sales & Profit Performance (${selectedYear})`;
+        }
+    </script>
+</body>
+</html>

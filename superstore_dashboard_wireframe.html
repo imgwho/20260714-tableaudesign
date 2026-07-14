@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superstore 销售与利润监控看板 — 交互式设计蓝图</title>
+    <!-- 引入 Outfit 字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --primary: #4e79a7;
+            --primary-light: #e0ebf5;
+            --positive: #59a14f;
+            --positive-bg: #e6f4ea;
+            --negative: #e15759;
+            --negative-bg: #fce8e6;
+            --border-color: #e5e7eb;
+            --font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 看板外壳模拟 */
+        .dashboard-container {
+            width: 100%;
+            min-height: 900px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 顶部 Header */
+        .dashboard-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fafafa;
+        }
+
+        .header-title-zone h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .header-title-zone p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .filter-select {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            font-family: var(--font-family);
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn-reset {
+            padding: 6px 12px;
+            background-color: #f3f4f6;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: var(--font-family);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background-color: #e5e7eb;
+        }
+
+        /* KPI BANs 区 */
+        .kpi-zone {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px 24px;
+            background-color: #ffffff;
+        }
+
+        .kpi-card {
+            background-color: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .kpi-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin: 6px 0;
+        }
+
+        .kpi-comparison {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .kpi-comparison.up {
+            color: var(--positive);
+            background-color: var(--positive-bg);
+        }
+
+        .kpi-comparison.down {
+            color: var(--negative);
+            background-color: var(--negative-bg);
+        }
+
+        /* 看板 Body 分区 */
+        .dashboard-body {
+            flex: 1;
+            display: flex;
+            padding: 0 24px 20px 24px;
+            gap: 20px;
+            min-height: 0; /* 允许子元素滚动或收缩 */
+        }
+
+        /* 左侧主图表区 */
+        .body-left {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #ffffff;
+        }
+
+        /* 右侧副图表区 */
+        .body-right {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-card {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .card-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 图表容器模拟 */
+        .chart-placeholder {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 趋势图模拟 (SVG) */
+        .trend-chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .axis-label {
+            font-size: 10px;
+            fill: var(--text-muted);
+        }
+
+        /* 条形图模拟 */
+        .bar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .bar-item:hover {
+            opacity: 0.85;
+        }
+
+        .bar-name {
+            width: 70px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 24px;
+            background-color: #f3f4f6;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* 西部蓝色，东部浅蓝，中部带点深蓝，南部带点绿（使用利润率映射色彩） */
+        .bar-item[data-region="West"] .bar-fill { background-color: #2b5c8f; width: 100%; }
+        .bar-item[data-region="East"] .bar-fill { background-color: #4e79a7; width: 84%; }
+        .bar-item[data-region="Central"] .bar-fill { background-color: #769bc2; width: 57%; }
+        .bar-item[data-region="South"] .bar-fill { background-color: #a2bcdb; width: 48%; }
+
+        .bar-val {
+            width: 70px;
+            text-align: right;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* 树状图模拟 */
+        .treemap-container {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .tree-node {
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .tree-node:hover {
+            transform: scale(1.02);
+        }
+
+        .tree-node-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tree-node-val {
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .tree-node-sub {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-top: auto;
+        }
+
+        .node-tech { background-color: #3b5e8c; grid-row: span 2; }
+        .node-office { background-color: #557fa9; }
+        .node-furn { background-color: #72a1c6; }
+
+        /* 页脚 */
+        .dashboard-footer {
+            padding: 10px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            background-color: #fafafa;
+        }
+
+        @media (max-width: 1024px) {
+            body {
+                padding: 12px;
+            }
+            .dashboard-body {
+                flex-direction: column;
+                height: auto;
+                padding: 0 16px 16px 16px;
+                gap: 16px;
+            }
+            .body-left, .body-right {
+                width: 100%;
+            }
+            .right-card {
+                min-height: 320px;
+            }
+            .kpi-zone {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 16px;
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 16px;
+            }
+            .header-controls {
+                flex-wrap: wrap;
+                width: 100%;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- 头部 Header -->
+        <header class="dashboard-header">
+            <div class="header-title-zone">
+                <h1>Superstore 销售与利润监控看板 (2026年度)</h1>
+                <p>支持层级: 总经理与运营总监级别 | 数据源: sample_-_superstore.xls</p>
+            </div>
+            <div class="header-controls">
+                <div class="filter-group">
+                    <span class="filter-label">年度:</span>
+                    <select class="filter-select" id="yearSelect">
+                        <option value="2026" selected>2026 年 (最新)</option>
+                        <option value="2025">2025 年</option>
+                        <option value="2024">2024 年</option>
+                        <option value="2023">2023 年</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">细分市场:</span>
+                    <select class="filter-select">
+                        <option>全部细分</option>
+                        <option>Consumer</option>
+                        <option>Corporate</option>
+                        <option>Home Office</option>
+                    </select>
+                </div>
+                <button class="btn-reset" onclick="resetDashboard()">重置看板</button>
+            </div>
+        </header>
+
+        <!-- KPI 区域 -->
+        <section class="kpi-zone">
+            <div class="kpi-card" id="kpi-sales">
+                <div class="kpi-title">2026 销售总额</div>
+                <div class="kpi-value">$745,568</div>
+                <div class="kpi-comparison up">▲ 21.4% <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs 2025)</span></div>
+            </div>
+            <div class="kpi-card" id="kpi-profit">
+                <div class="kpi-title">2026 净利润额</div>
+                <div class="kpi-value">$95,926</div>
+                <div class="kpi-comparison up">▲ 16.0% <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs 2025)</span></div>
+            </div>
+            <div class="kpi-card" id="kpi-margin">
+                <div class="kpi-title">2026 销售利润率</div>
+                <div class="kpi-value">12.9%</div>
+                <div class="kpi-comparison down">▼ 0.6 pp <span style="font-weight: normal; opacity: 0.9; margin-left: 2px;">(vs 2025: 13.5%)</span></div>
+            </div>
+        </section>
+
+        <!-- 主内容区 -->
+        <main class="dashboard-body">
+            <!-- 左侧趋势图 -->
+            <div class="body-left">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title" id="trend-title">月度销售额与利润变化趋势</div>
+                        <div class="card-subtitle">折线: 销售额 (左轴) | 柱状柱形: 利润 (右轴)</div>
+                    </div>
+                </div>
+                <div class="chart-placeholder">
+                    <!-- SVG 简单模拟趋势 -->
+                    <svg class="trend-chart-svg" viewBox="0 0 600 320">
+                        <!-- 网格线 -->
+                        <line x1="50" y1="50" x2="550" y2="50" stroke="#f3f4f6" stroke-width="1"/>
+                        <line x1="50" y1="120" x2="550" y2="120" stroke="#f3f4f6" stroke-width="1"/>
+                        <line x1="50" y1="190" x2="550" y2="190" stroke="#f3f4f6" stroke-width="1"/>
+                        <line x1="50" y1="260" x2="550" y2="260" stroke="#f3f4f6" stroke-width="1"/>
+
+                        <!-- 利润柱形模拟 (右轴) -->
+                        <rect x="75" y="220" width="14" height="40" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="120" y="235" width="14" height="25" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="165" y="200" width="14" height="60" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="210" y="195" width="14" height="65" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="255" y="210" width="14" height="50" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="300" y="180" width="14" height="80" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="345" y="215" width="14" height="45" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="390" y="160" width="14" height="100" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="435" y="150" width="14" height="110" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="480" y="130" width="14" height="130" fill="#a2bcdb" opacity="0.8"/>
+                        <rect x="525" y="100" width="14" height="160" fill="#59a14f" opacity="0.9"/> <!-- 强力年末 -->
+
+                        <!-- 销售额折线 (左轴) -->
+                        <path d="M 82 200 L 127 210 L 172 170 L 217 150 L 262 165 L 307 120 L 352 145 L 397 90 L 442 80 L 487 70 L 532 45" 
+                              fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        
+                        <!-- 折线数据点 -->
+                        <circle cx="82" cy="200" r="4" fill="#4e79a7"/>
+                        <circle cx="127" cy="210" r="4" fill="#4e79a7"/>
+                        <circle cx="172" cy="170" r="4" fill="#4e79a7"/>
+                        <circle cx="217" cy="150" r="4" fill="#4e79a7"/>
+                        <circle cx="262" cy="165" r="4" fill="#4e79a7"/>
+                        <circle cx="307" cy="120" r="4" fill="#4e79a7"/>
+                        <circle cx="352" cy="145" r="4" fill="#4e79a7"/>
+                        <circle cx="397" cy="90" r="4" fill="#4e79a7"/>
+                        <circle cx="442" cy="80" r="4" fill="#4e79a7"/>
+                        <circle cx="487" cy="70" r="4" fill="#4e79a7"/>
+                        <circle cx="532" cy="45" r="4" fill="#4e79a7"/>
+
+                        <!-- X轴标签 -->
+                        <text x="75" y="280" class="axis-label">Jan</text>
+                        <text x="165" y="280" class="axis-label">Mar</text>
+                        <text x="255" y="280" class="axis-label">May</text>
+                        <text x="345" y="280" class="axis-label">Jul</text>
+                        <text x="435" y="280" class="axis-label">Sep</text>
+                        <text x="525" y="280" class="axis-label">Nov</text>
+
+                        <!-- 左Y轴 -->
+                        <text x="20" y="55" class="axis-label">$100K</text>
+                        <text x="25" y="160" class="axis-label">$50K</text>
+                        <text x="35" y="265" class="axis-label">$0</text>
+
+                        <!-- 右Y轴 -->
+                        <text x="560" y="105" class="axis-label" fill="#a2bcdb">$20K</text>
+                        <text x="560" y="185" class="axis-label" fill="#a2bcdb">$10K</text>
+                        <text x="560" y="265" class="axis-label" fill="#a2bcdb">$0</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 右侧支持表区 -->
+            <div class="body-right">
+                <!-- 区域销售对比 -->
+                <div class="right-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">区域销售与利润效率对比</div>
+                            <div class="card-subtitle">柱条颜色按利润率高度进行编码 (点击联动过滤)</div>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder" style="align-items: flex-start;">
+                        <div class="bar-list">
+                            <div class="bar-item" data-region="West" onclick="filterRegion('West')">
+                                <div class="bar-name">West</div>
+                                <div class="bar-container"><div class="bar-fill"></div></div>
+                                <div class="bar-val">$258,241</div>
+                            </div>
+                            <div class="bar-item" data-region="East" onclick="filterRegion('East')">
+                                <div class="bar-name">East</div>
+                                <div class="bar-container"><div class="bar-fill"></div></div>
+                                <div class="bar-val">$216,567</div>
+                            </div>
+                            <div class="bar-item" data-region="Central" onclick="filterRegion('Central')">
+                                <div class="bar-name">Central</div>
+                                <div class="bar-container"><div class="bar-fill"></div></div>
+                                <div class="bar-val">$147,854</div>
+                            </div>
+                            <div class="bar-item" data-region="South" onclick="filterRegion('South')">
+                                <div class="bar-name">South</div>
+                                <div class="bar-container"><div class="bar-fill"></div></div>
+                                <div class="bar-val">$122,906</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 品类结构分析 -->
+                <div class="right-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">产品类别业绩占比 (Treemap)</div>
+                            <div class="card-subtitle">大小代表销售额 | 悬停查看详情</div>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        <div class="treemap-container">
+                            <div class="tree-node node-tech">
+                                <div class="tree-node-title">Technology</div>
+                                <div class="tree-node-val" id="tree-tech-val">$272,419</div>
+                                <div class="tree-node-sub">占比 36.5% | 利润率最高</div>
+                            </div>
+                            <div class="tree-node node-office">
+                                <div class="tree-node-title">Office Supplies</div>
+                                <div class="tree-node-val" id="tree-office-val">$253,835</div>
+                                <div class="tree-node-sub">占比 34.0%</div>
+                            </div>
+                            <div class="tree-node node-furn">
+                                <div class="tree-node-title">Furniture</div>
+                                <div class="tree-node-val" id="tree-furn-val">$219,313</div>
+                                <div class="tree-node-sub">占比 29.4%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="dashboard-footer">
+            <div>数据来源: sample_-_superstore.xls (Orders) | 运行环境: Windows 11</div>
+            <div>Tableau Dashboard Blueprint (v1.1) • 建议设计分值: 8.6/10.0</div>
+        </footer>
+    </div>
+
+    <script>
+        // 简单交互逻辑：模拟区域过滤器点击
+        let currentRegion = null;
+        
+        function filterRegion(region) {
+            currentRegion = region;
+            
+            // 改变条形图的不透明度
+            document.querySelectorAll('.bar-item').forEach(item => {
+                if (item.getAttribute('data-region') === region) {
+                    item.style.opacity = '1';
+                    item.style.transform = 'scale(1.02)';
+                } else {
+                    item.style.opacity = '0.4';
+                    item.style.transform = 'scale(1)';
+                }
+            });
+
+            // 模拟销售总额和利润发生变化
+            const trendTitle = document.getElementById('trend-title');
+            const kpiSales = document.querySelector('#kpi-sales .kpi-value');
+            const kpiProfit = document.querySelector('#kpi-profit .kpi-value');
+            const kpiMargin = document.querySelector('#kpi-margin .kpi-value');
+
+            if (region === 'West') {
+                kpiSales.textContent = '$258,241';
+                kpiProfit.textContent = '$43,890';
+                kpiMargin.textContent = '17.0%';
+                trendTitle.textContent = '西部地区 (West) 月度销售趋势';
+            } else if (region === 'East') {
+                kpiSales.textContent = '$216,567';
+                kpiProfit.textContent = '$31,452';
+                kpiMargin.textContent = '14.5%';
+                trendTitle.textContent = '东部地区 (East) 月度销售趋势';
+            } else if (region === 'Central') {
+                kpiSales.textContent = '$147,854';
+                kpiProfit.textContent = '$11,682';
+                kpiMargin.textContent = '7.9%';
+                trendTitle.textContent = '中部地区 (Central) 月度销售趋势';
+            } else if (region === 'South') {
+                kpiSales.textContent = '$122,906';
+                kpiProfit.textContent = '$8,902';
+                kpiMargin.textContent = '7.2%';
+                trendTitle.textContent = '南部地区 (South) 月度销售趋势';
+            }
+        }
+
+        function resetDashboard() {
+            currentRegion = null;
+            document.querySelectorAll('.bar-item').forEach(item => {
+                item.style.opacity = '1';
+                item.style.transform = 'scale(1)';
+            });
+
+            document.getElementById('trend-title').textContent = '月度销售额与利润变化趋势';
+            document.querySelector('#kpi-sales .kpi-value').textContent = '$745,568';
+            document.querySelector('#kpi-profit .kpi-value').textContent = '$95,926';
+            document.querySelector('#kpi-margin .kpi-value').textContent = '12.9%';
+        }
+    </script>
+</body>
+</html>
